@@ -1,0 +1,1511 @@
+<!-- 练声平台 · 单文件离线版（蒸馏版）
+  由 node tools/make-standalone.mjs 生成，请勿手工编辑。
+  CSS / JS / 图标全部内联；无 CDN、无后端、无网络请求。
+  双击或手机「文件」App 打开即可用；伴奏、录音、记录仍存在本机浏览器 IndexedDB，
+  请用「导出与备份 → 导出完整备份」定期存成 ZIP。
+  注意：file:// 下无法注册 Service Worker，且部分手机浏览器会限制麦克风权限；
+  需要录音与「添加到主屏幕」请用 https 托管的 PWA 版。
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1769aa">
+<meta name="description" content="本地优先的每日练声平台：8 首练习曲、录音与上传、规范命名、一键导出 ZIP、完整备份还原。无需账号与服务器。">
+<!-- 安装到手机主屏后以独立全屏 App 运行（iOS / Android 通用） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="练声平台">
+<meta name="format-detection" content="telephone=no">
+<title>练声平台 · 每日练习与作业导出</title>
+<link rel="icon" href="data:image/png;base64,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" type="image/png">
+
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --panel-2: #f9fafb;
+  --text: #1c2430;
+  --muted: #66717f;
+  --line: #dde3ea;
+  --accent: #1769aa;
+  --accent-soft: #e8f2fb;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --ok: #1e7a4b;
+  --ok-soft: #e6f5ec;
+  --warn-soft: #fff5e0;
+  --warn-line: #e8c877;
+  --shadow: 0 1px 3px rgba(20, 34, 50, .08), 0 6px 18px rgba(20, 34, 50, .05);
+  --radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141a22; --panel: #1c2430; --panel-2: #222c39;
+    --text: #e8edf3; --muted: #9aa8b8; --line: #33404f;
+    --accent: #6db4f0; --accent-soft: #1d3448;
+    --danger: #f08a7e; --danger-soft: #3a2426;
+    --ok: #7fd6a3; --ok-soft: #1d3a2b;
+    --warn-soft: #3a3020; --warn-line: #7a6636;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.2);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 16px 16px 80px; }
+
+header.top {
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+header.top h1 { font-size: 19px; margin: 0; font-weight: 650; letter-spacing: .3px; }
+header.top .sub { font-size: 12px; color: var(--muted); margin-left: 8px; font-weight: 400; }
+.top-fields { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-left: auto; align-items: center; }
+.field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.field input, .field select {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 9px; min-width: 90px; font-size: 14px;
+}
+
+.notice {
+  background: var(--warn-soft); border: 1px solid var(--warn-line); border-radius: 10px;
+  padding: 10px 14px; font-size: 13px; margin-bottom: 14px; display: flex; gap: 10px; align-items: flex-start;
+}
+.notice strong { white-space: nowrap; }
+.notice button { margin-left: auto; }
+
+nav.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
+nav.tabs button {
+  border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+  padding: 8px 16px; white-space: nowrap; font-size: 14px; color: var(--muted);
+}
+nav.tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+section.tab { display: none; }
+section.tab.active { display: block; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.panel h2 { font-size: 16px; margin: 0 0 4px; }
+.panel .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.grow { flex: 1 1 200px; }
+.spacer { flex: 1; }
+
+.btn {
+  border: 1px solid var(--line); background: var(--panel-2); border-radius: 9px;
+  padding: 8px 14px; font-size: 14px; white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.btn.small { padding: 5px 10px; font-size: 13px; border-radius: 7px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.rec { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.rec.stop { background: #555; border-color: #555; }
+
+.track-card {
+  border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px;
+  background: var(--panel-2);
+}
+.track-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.track-no {
+  font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent);
+  background: var(--accent-soft); border-radius: 7px; padding: 2px 9px; font-size: 15px;
+}
+.track-name { font-size: 16px; font-weight: 650; }
+.track-meta { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.track-meta b { color: var(--text); font-weight: 600; }
+.track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+.audio-line { margin-top: 10px; }
+.audio-line audio { width: 100%; max-width: 420px; height: 34px; vertical-align: middle; }
+
+.take {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  border-top: 1px dashed var(--line); padding: 9px 0 0; margin-top: 10px; font-size: 13px;
+}
+.take .fname { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+.take audio { width: 100%; max-width: 320px; height: 32px; }
+.take .badge { color: var(--muted); }
+
+table.grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.grid th, table.grid td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: middle; }
+table.grid th { color: var(--muted); font-weight: 600; font-size: 13px; }
+table.grid input[type=text], table.grid textarea, table.grid input[type=number] {
+  width: 100%; background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 8px; font-size: 14px; resize: vertical;
+}
+table.grid textarea { min-height: 54px; }
+table.grid .narrow { width: 62px; }
+.scroll { overflow-x: auto; }
+
+.stat { display: inline-flex; gap: 6px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.stat b { color: var(--text); font-size: 15px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  background: #22303f; color: #fff; padding: 11px 18px; border-radius: 10px;
+  font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.3); z-index: 99;
+  max-width: min(92vw, 560px); text-align: center;
+}
+.toast.err { background: #a12c22; }
+.toast.ok { background: #1c6b43; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.progress { font-size: 13px; color: var(--muted); margin-top: 8px; }
+kbd { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+code { background: var(--panel-2); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+ul.tight { margin: 6px 0; padding-left: 20px; }
+ul.tight li { margin: 3px 0; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 10px 10px 70px; }
+  header.top { padding: 12px; }
+  .top-fields { width: 100%; margin-left: 0; }
+  .panel { padding: 13px; }
+  .btn { padding: 8px 11px; }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>练声平台 <span class="sub">本地优先 · 无需账号 · 数据可全部导出</span></h1>
+  </div>
+  <div class="top-fields">
+    <label class="field">练习日期 <input type="date" id="global-date"></label>
+    <label class="field">学生 <input type="text" id="global-student" placeholder="你的名字" size="10"></label>
+    <label class="field">老师 <input type="text" id="global-teacher" placeholder="老师称呼" size="10"></label>
+  </div>
+</header>
+
+<div class="notice" id="notice">
+  <strong>⚠️ 数据只存在这台设备的浏览器里</strong>
+  <span>没有服务器、没有账号，伴奏和录音不会上传。换设备、清缓存或重装系统前，请先到「导出与备份」导出完整备份 ZIP。<strong>已导出的 ZIP 是独立文件，可直接发给老师。</strong></span>
+  <button class="btn small ghost" data-action="dismiss-notice">知道了</button>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="active" data-tab="today">今日练习</button>
+  <button data-tab="tracks">曲目管理</button>
+  <button data-tab="records">练习记录</button>
+  <button data-tab="export">导出与备份</button>
+  <button data-tab="settings">设置与帮助</button>
+</nav>
+
+<!-- ============ 今日练习 ============ -->
+<section class="tab active" id="tab-today">
+  <div class="panel">
+    <h2>今日练习 · <span id="today-date-label"></span></h2>
+    <p class="hint">选好日期 → 播放伴奏 → 点「开始录音」或「上传音频」→ 停止后自动按规范命名保存。伴奏监听为 100%，成品里的数字伴奏默认按 0.5 线性增益混入（可在「设置与帮助」调整）。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-today">📦 一键导出今日作业 ZIP</button>
+      <button class="btn" data-action="export-all">导出全部日期录音</button>
+      <button class="btn" data-action="bulk-audio">批量导入 8 首伴奏</button>
+      <span class="spacer"></span>
+      <span class="stat">今日录音 <b id="today-count">0</b> 条 · 共 <b id="all-count">0</b> 条</span>
+    </div>
+    <div class="progress" id="today-progress"></div>
+  </div>
+  <div id="track-cards"></div>
+</section>
+
+<!-- ============ 曲目管理 ============ -->
+<section class="tab" id="tab-tracks">
+  <div class="panel">
+    <h2>曲目管理</h2>
+    <p class="hint">名称、顺序、练习要求、说明、伴奏音频都可以随时改；改动会同步到导出压缩包里的「曲目清单.md」和「说明.txt」。默认 8 首，可增删。</p>
+    <div class="row">
+      <button class="btn" data-action="bulk-audio">批量导入伴奏（按选择顺序填入）</button>
+      <button class="btn" data-action="add-track">＋ 新增曲目</button>
+      <button class="btn" data-action="export-tracks-md">导出曲目清单</button>
+    </div>
+  </div>
+  <div class="panel scroll">
+    <table class="grid" id="tracks-table">
+      <thead><tr>
+        <th class="narrow">顺序</th><th style="width:18%">曲目名称</th>
+        <th style="width:30%">练习要求</th><th style="width:26%">说明</th>
+        <th style="width:16%">伴奏音频</th><th style="width:14%">操作</th>
+      </tr></thead>
+      <tbody id="tracks-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 练习记录 ============ -->
+<section class="tab" id="tab-records">
+  <div class="panel">
+    <h2>练习记录</h2>
+    <p class="hint">按日期筛选，勾选要交给老师的录音。单条可单独下载，多条打包为 ZIP。</p>
+    <div class="row">
+      <label class="field">日期筛选 <input type="date" id="filter-date"></label>
+      <button class="btn small" data-action="filter-clear">显示全部</button>
+      <span class="spacer"></span>
+      <button class="btn small" data-action="select-all">全选当前</button>
+      <button class="btn small" data-action="select-none">清空选择</button>
+      <button class="btn primary" data-action="export-selected">导出选中录音 ZIP</button>
+      <button class="btn" data-action="export-records-csv">导出记录 CSV</button>
+    </div>
+    <div class="progress" id="records-progress"></div>
+  </div>
+  <div class="panel scroll">
+    <table class="grid" id="records-table">
+      <thead><tr>
+        <th style="width:38px"></th><th>日期</th><th class="narrow">编号</th><th>曲目</th>
+        <th>文件名</th><th>时长</th><th>操作</th>
+      </tr></thead>
+      <tbody id="records-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 导出与备份 ============ -->
+<section class="tab" id="tab-export">
+  <div class="panel">
+    <h2>交给老师的作业包</h2>
+    <p class="hint">压缩包内含：规范命名的全部录音、曲目音频（可选）、练习记录 CSV / JSON、曲目清单、说明.txt。下载后可直接通过微信 / 邮件发送给老师。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-today">导出今日作业 ZIP</button>
+      <button class="btn" data-action="export-all">导出全部日期录音 ZIP</button>
+      <button class="btn" data-action="export-selected">导出选中录音 ZIP</button>
+    </div>
+    <div class="progress" id="export-progress"></div>
+  </div>
+
+  <div class="panel">
+    <h2>完整备份与还原（不锁定在平台内）</h2>
+    <p class="hint">备份 ZIP 是普通 ZIP + JSON，含全部伴奏原始字节、全部录音、全部记录与设置。可用任意解压软件打开，也可在另一台设备「导入备份」完整还原。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-backup">⬇ 导出完整备份 ZIP</button>
+      <button class="btn" data-action="import-backup">⬆ 导入备份（还原）</button>
+      <button class="btn" data-action="export-tracks-zip">导出全部曲目音频 ZIP</button>
+    </div>
+    <div class="progress" id="backup-progress"></div>
+    <p class="hint" style="margin-top:12px">建议：每天练完点一次「一键导出今日作业」，每周点一次「导出完整备份」，把两个 ZIP 都存到电脑或网盘。</p>
+  </div>
+
+  <div class="panel">
+    <h2>存储与数据安全</h2>
+    <div class="row">
+      <span class="stat">已用 <b id="storage-used">—</b> · 配额 <b id="storage-quota">—</b></span>
+      <button class="btn small" data-action="request-persist">申请持久化存储</button>
+      <span class="spacer"></span>
+      <button class="btn small danger" data-action="clear-all">清空本机全部数据</button>
+    </div>
+    <p class="hint" style="margin-top:10px">「持久化存储」可请求浏览器在系统空间紧张时不要优先清理本站数据。即使申请成功，仍建议定期导出备份。</p>
+  </div>
+</section>
+
+<!-- ============ 设置与帮助 ============ -->
+<section class="tab" id="tab-settings">
+  <div class="panel">
+    <h2>命名与录制设置</h2>
+    <div class="row" style="margin-bottom:12px">
+      <label class="field grow">文件命名模板
+        <input type="text" id="set-template" class="grow" placeholder="{date}_{no}_{name}">
+      </label>
+    </div>
+    <p class="hint">可用占位符：<code>{date}</code> 日期、<code>{no}</code> 两位曲目编号、<code>{name}</code> 曲目名称、<code>{time}</code> 时分秒、<code>{teacher}</code>、<code>{student}</code>。预览：<b id="name-preview"></b></p>
+    <div class="row">
+      <label class="field">默认伴奏速度
+        <select id="set-rate">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="0.8">0.8×</option><option value="1">1× 原调</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5× 原调</option>
+        </select>
+      </label>
+      <label class="field">成品伴奏增益
+        <select id="set-mix">
+          <option value="0">0（不混入伴奏）</option>
+          <option value="0.25">0.25</option><option value="0.5">0.5（默认）</option>
+          <option value="0.75">0.75</option><option value="1">1.0</option>
+        </select>
+      </label>
+      <label class="field"><input type="checkbox" id="set-monitor" checked> 练习时监听伴奏（100%）</label>
+      <label class="field"><input type="checkbox" id="set-include-track-audio" checked> 作业包包含曲目音频</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>中国大陆访问与长期使用</h2>
+    <ul class="tight">
+      <li><strong>本平台没有后端</strong>：全部代码是普通 HTML / CSS / JS，没有构建步骤、没有框架、没有账号、没有数据库，也没有运行时外部依赖。页面只有一行可删除的异步匿名访问统计脚本，离线运行时静默失败。把整个文件夹复制到任何电脑、U 盘、手机，或放到任意静态托管上都能运行。</li>
+      <li><strong>最强保证是本地运行</strong>：直接双击 <code>index.html</code>，或在文件夹里执行 <code>python -m http.server 8080</code> 后打开 <code>http://localhost:8080</code>。这样 100% 可访问、0 元、不受任何平台停服影响。</li>
+      <li><strong>在线地址只是便利，不是依赖</strong>：免费托管的默认域名在中国大陆都不保证可访问（GitHub Pages 时通时不通；Vercel / Netlify / Cloudflare 默认域名基本被阻断；Gitee Pages / CODING Pages 已下线）。若一定要国内稳定访问，只能用国内云 + 已备案域名。</li>
+      <li><strong>数据不锁定</strong>：所有伴奏、录音、记录都在浏览器 IndexedDB，且可导出为普通 ZIP + JSON。即使在线地址失效，用本地文件夹打开并「导入备份」即可完整继续。</li>
+      <li><strong>微信里使用</strong>：建议点右上角「···」→「在浏览器打开」再录音。微信内置浏览器的文件分享和麦克风授权在不同机型上表现不一；若「保存或分享文件」不出现，改用普通下载。</li>
+      <li><strong>录音权限</strong>：需要 HTTPS 或 localhost 或本地文件。若浏览器拒绝麦克风，请检查地址栏权限设置，或改用「上传音频」导入手机里已录好的文件。</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>关于</h2>
+    <p class="hint" id="about-version"></p>
+  </div>
+</section>
+
+</div>
+
+<div id="toast" class="sr" role="status" aria-live="polite"></div>
+<input type="file" id="file-track-audio" class="sr" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-bulk-audio" class="sr" multiple accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-upload-take" class="sr" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-backup" class="sr" accept=".zip,application/zip">
+
+<script>
+/*
+ * LSCore — 练声平台纯逻辑核心
+ * 无依赖、无 DOM、无网络。既可作为浏览器普通脚本 (window.LSCore)，
+ * 也可在 Node 里 require() 做单元测试。
+ *
+ * 提供：CRC32、ZIP 写入(STORE) / 读取(STORE + deflate)、文件名规范化、
+ *       自动命名、北京时间、CSV / Markdown / 说明文本、完整备份清单。
+ */
+(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.LSCore = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder('utf-8');
+  const utf8 = (s) => encoder.encode(String(s == null ? '' : s));
+  const fromUtf8 = (b) => decoder.decode(b);
+
+  /* ---------------- CRC32 ---------------- */
+  const CRC_TABLE = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    CRC_TABLE[n] = c >>> 0;
+  }
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function concatBytes(parts) {
+    let n = 0;
+    for (const p of parts) n += p.length;
+    const out = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+
+  class ByteWriter {
+    constructor() { this.parts = []; this.length = 0; }
+    push(b) { this.parts.push(b); this.length += b.length; }
+    u8(v) { this.push(new Uint8Array([v & 0xFF])); }
+    u16(v) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v & 0xFFFF, true); this.push(b); }
+    u32(v) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0, true); this.push(b); }
+    bytes(b) { this.push(b instanceof Uint8Array ? b : new Uint8Array(b)); }
+    result() { return concatBytes(this.parts); }
+  }
+
+  function dosDateTime(d) {
+    const year = Math.max(1980, d.getFullYear());
+    return {
+      time: ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | (Math.floor(d.getSeconds() / 2) & 31),
+      date: (((year - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31),
+    };
+  }
+
+  /* ---------------- ZIP 写入（STORE，不压缩） ----------------
+   * 音频本身已是压缩格式，STORE 可避免引入 JSZip 等外部库，
+   * 保证离线 / file:// / 无 CDN 环境都能运行，且 CRC 可逐项校验。
+   */
+  function zipCreate(entries) {
+    if (!Array.isArray(entries)) throw new TypeError('zipCreate 需要条目数组');
+    if (entries.length > 0xFFFF) throw new RangeError('ZIP 条目超过 65535 个');
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const nameBytes = utf8(entry.name);
+      const data = typeof entry.data === 'string' ? utf8(entry.data) : new Uint8Array(entry.data);
+      if (nameBytes.length > 0xFFFF) throw new RangeError('ZIP 文件名过长');
+      if (data.length > 0xFFFFFFFF) throw new RangeError('单个文件超过 4 GB，请分批导出');
+      const crc = crc32(data);
+      const { time, date } = dosDateTime(entry.date instanceof Date ? entry.date : new Date());
+      const flag = 0x0800; // bit 11: 文件名为 UTF-8
+
+      const lw = new ByteWriter();
+      lw.u32(0x04034B50); lw.u16(20); lw.u16(flag); lw.u16(0);
+      lw.u16(time); lw.u16(date); lw.u32(crc); lw.u32(data.length); lw.u32(data.length);
+      lw.u16(nameBytes.length); lw.u16(0);
+      lw.bytes(nameBytes); lw.bytes(data);
+      const local = lw.result();
+      locals.push(local);
+
+      const cw = new ByteWriter();
+      cw.u32(0x02014B50); cw.u16(20); cw.u16(20); cw.u16(flag); cw.u16(0);
+      cw.u16(time); cw.u16(date); cw.u32(crc); cw.u32(data.length); cw.u32(data.length);
+      cw.u16(nameBytes.length); cw.u16(0); cw.u16(0);
+      cw.u16(0); cw.u16(0); cw.u32(0); cw.u32(offset);
+      cw.bytes(nameBytes);
+      centrals.push(cw.result());
+      offset += local.length;
+    }
+    const cd = concatBytes(centrals);
+    const end = new ByteWriter();
+    end.u32(0x06054B50); end.u16(0); end.u16(0);
+    end.u16(entries.length); end.u16(entries.length);
+    end.u32(cd.length); end.u32(offset); end.u16(0);
+    return concatBytes([...locals, cd, end.result()]);
+  }
+
+  /* ---------------- ZIP 读取 ---------------- */
+  async function zipRead(input) {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+    if (b.length < 22) throw new Error('不是有效的 ZIP 文件（文件过小）');
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let eocd = -1;
+    const min = Math.max(0, b.length - 65557);
+    for (let i = b.length - 22; i >= min; i--) {
+      if (dv.getUint32(i, true) === 0x06054B50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('不是有效的 ZIP 文件（未找到结束记录）');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      if (p + 46 > b.length || dv.getUint32(p, true) !== 0x02014B50) throw new Error('ZIP 中央目录损坏');
+      const method = dv.getUint16(p + 10, true);
+      const crc = dv.getUint32(p + 16, true);
+      const csize = dv.getUint32(p + 20, true);
+      const fnlen = dv.getUint16(p + 28, true);
+      const exlen = dv.getUint16(p + 30, true);
+      const comlen = dv.getUint16(p + 32, true);
+      const loff = dv.getUint32(p + 42, true);
+      const name = fromUtf8(b.subarray(p + 46, p + 46 + fnlen));
+      const lfn = dv.getUint16(loff + 26, true);
+      const lex = dv.getUint16(loff + 28, true);
+      const start = loff + 30 + lfn + lex;
+      if (start + csize > b.length) throw new Error('ZIP 数据区越界：' + name);
+      const raw = b.subarray(start, start + csize);
+      let data;
+      if (method === 0) {
+        data = raw.slice();
+      } else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('当前环境不支持解压 deflate 条目');
+        const ds = new DecompressionStream('deflate-raw');
+        const stream = new Blob([raw]).stream().pipeThrough(ds);
+        data = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else {
+        throw new Error('不支持的 ZIP 压缩方式：' + method);
+      }
+      out.push({ name, data, crcOk: crc32(data) === crc, size: data.length, method });
+      p += 46 + fnlen + exlen + comlen;
+    }
+    return out;
+  }
+
+  /* ---------------- 文件名 / 命名规范 ---------------- */
+  function safeName(s, fallback) {
+    let v = String(s == null ? '' : s)
+      .replace(/[\\/:*?"<>|\x00-\x1F\x7F]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^\.+/, '')
+      .trim();
+    if (!v) v = fallback || '未命名';
+    return v.slice(0, 80);
+  }
+
+  const MIME_EXT = {
+    'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3',
+    'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/wav': 'wav',
+    'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/flac': 'flac', 'audio/3gpp': '3gp',
+    'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
+  };
+  function mimeToExt(mime, fileName) {
+    const m = String(mime || '').toLowerCase().split(';')[0].trim();
+    if (MIME_EXT[m]) return MIME_EXT[m];
+    const hit = String(fileName || '').match(/\.([a-z0-9]{1,5})$/i);
+    if (hit) return hit[1].toLowerCase();
+    if (m.startsWith('audio/') || m.startsWith('video/')) return 'webm';
+    return 'bin';
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function beijingParts(d) {
+    const d0 = d instanceof Date ? d : new Date();
+    const fmt = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+    });
+    const parts = {};
+    for (const p of fmt.formatToParts(d0)) parts[p.type] = p.value;
+    return {
+      date: `${parts.year}-${parts.month}-${parts.day}`,
+      time: `${parts.hour}${parts.minute}${parts.second}`,
+      datetime: `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`,
+    };
+  }
+
+  function buildFileName(opt) {
+    const tpl = String(opt.template || '{date}_{no}_{name}');
+    const base = tpl
+      .replace(/\{date\}/g, safeName(opt.date, '0000-00-00'))
+      .replace(/\{no\}/g, pad2(opt.no))
+      .replace(/\{name\}/g, safeName(opt.name, '未命名'))
+      .replace(/\{time\}/g, safeName(opt.time, ''))
+      .replace(/\{teacher\}/g, safeName(opt.teacher, ''))
+      .replace(/\{student\}/g, safeName(opt.student, ''));
+    const ext = String(opt.ext || 'webm').replace(/^\./, '');
+    return safeName(base, '录音') + (opt.suffix ? '-' + safeName(opt.suffix, '2') : '') + '.' + ext;
+  }
+
+  /* ---------------- 说明 / 清单 / 记录 ---------------- */
+  function toCSV(headers, rows) {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    return '\uFEFF' + [headers.map(q).join(','), ...rows.map((r) => r.map(q).join(','))].join('\r\n') + '\r\n';
+  }
+
+  const RECORD_HEADERS = ['日期', '曲目编号', '曲目名称', '文件名', '时长(秒)', '大小(字节)', '格式', '备注', '录制时间(北京时间)'];
+  function recordsToCSV(records) {
+    return toCSV(RECORD_HEADERS, records.map((r) => [
+      r.date, r.no, r.name, r.fileName, r.duration == null ? '' : Number(r.duration).toFixed(1),
+      r.size, r.mime || '', r.note || '', r.createdAt || '',
+    ]));
+  }
+
+  function recordsToJSON(records) {
+    return JSON.stringify(records.map((r) => ({
+      date: r.date, no: r.no, trackId: r.trackId, name: r.name, fileName: r.fileName,
+      duration: r.duration, size: r.size, mime: r.mime, note: r.note || '',
+      createdAt: r.createdAt || '', id: r.id,
+    })), null, 2);
+  }
+
+  function tracksToMarkdown(tracks) {
+    const lines = [
+      '# 练习曲目清单', '',
+      '| 顺序 | 曲目名称 | 练习要求 | 说明 | 伴奏文件 |',
+      '| --- | --- | --- | --- | --- |',
+    ];
+    for (const t of tracks) {
+      const cell = (s) => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+      lines.push(`| ${t.no} | ${cell(t.name)} | ${cell(t.requirement)} | ${cell(t.note)} | ${cell(t.audio ? t.audio.fileName : '（未导入）')} |`);
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildReadme(opt) {
+    const tracks = opt.tracks || [];
+    const records = opt.records || [];
+    const L = [];
+    L.push('练声作业说明');
+    L.push('========================================');
+    L.push('导出时间（北京时间）：' + (opt.exportedAt || ''));
+    L.push('导出范围：' + (opt.scope || '全部录音'));
+    L.push('学生：' + (opt.student || '（未填写）'));
+    L.push('老师：' + (opt.teacher || '（未填写）'));
+    L.push('');
+    L.push('一、文件命名规则');
+    L.push('  模板：' + (opt.template || '{date}_{no}_{name}'));
+    L.push('  默认形如 2026-12-13_01_闭合.webm，即「日期_曲目编号_曲目名称.扩展名」。');
+    L.push('  可用占位符：{date} 日期、{no} 两位曲目编号、{name} 曲目名称、');
+    L.push('              {time} 时分秒、{teacher} 老师、{student} 学生。');
+    L.push('  名称中的非法字符（\\ / : * ? " < > |）会自动去除，同名自动加 -2、-3 后缀。');
+    L.push('');
+    L.push('二、压缩包内容');
+    L.push('  录音/            全部录音，按规范命名，可直接逐个播放');
+    L.push('  曲目音频/        8 首练习曲伴奏（若在「设置」中勾选包含）');
+    L.push('  练习记录.csv     可用 Excel 打开的录音清单（含日期/编号/名称/时长/文件名）');
+    L.push('  练习记录.json    同上，机器可读');
+    L.push('  曲目清单.md      曲目顺序、练习要求、说明');
+    L.push('  说明.txt         本文件');
+    L.push('');
+    L.push('三、曲目顺序与要求');
+    for (const t of tracks) {
+      L.push(`  ${pad2(t.no)}. ${t.name}`);
+      if (t.requirement) L.push('     练习要求：' + String(t.requirement).replace(/\r?\n/g, ' '));
+      if (t.note) L.push('     说明：' + String(t.note).replace(/\r?\n/g, ' '));
+    }
+    L.push('');
+    L.push('四、本次录音清单（共 ' + records.length + ' 条）');
+    if (!records.length) L.push('  （无录音）');
+    for (const r of records) {
+      L.push(`  ${r.date}  ${pad2(r.no)} ${r.name}  ${r.fileName}` +
+        (r.duration != null ? `  ${Number(r.duration).toFixed(1)} 秒` : ''));
+    }
+    L.push('');
+    L.push('五、关于数据保存');
+    L.push('  本平台没有服务器、没有账号。所有伴奏、录音和练习记录都保存在');
+    L.push('  使用者本机浏览器的 IndexedDB 中，不会上传到任何平台。');
+    L.push('  清除浏览器数据、更换设备或重装系统会丢失本地数据，请定期使用');
+    L.push('  「导出与备份 → 导出完整备份」把 ZIP 存到电脑 / 网盘，可随时「导入备份」还原。');
+    L.push('  已导出的 ZIP 是独立文件，不受浏览器数据清理影响，可直接发送给老师。');
+    L.push('');
+    return L.join('\r\n');
+  }
+
+  /* ---------------- 完整备份清单 ---------------- */
+  const BACKUP_FORMAT = 'liansheng-platform-backup';
+  const BACKUP_VERSION = 1;
+
+  function makeBackupManifest(state, exportedAt) {
+    return {
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      exportedAt,
+      settings: state.settings || {},
+      tracks: (state.tracks || []).map((t) => ({
+        id: t.id, no: t.no, name: t.name, requirement: t.requirement || '',
+        note: t.note || '', updatedAt: t.updatedAt || '',
+        audioFile: t.audio ? `tracks/${t.id}.bin` : null,
+        audioFileName: t.audio ? t.audio.fileName : null,
+        audioMime: t.audio ? t.audio.mime : null,
+      })),
+      records: (state.records || []).map((r) => ({
+        id: r.id, date: r.date, trackId: r.trackId, no: r.no, name: r.name,
+        fileName: r.fileName, mime: r.mime, size: r.size, duration: r.duration,
+        note: r.note || '', createdAt: r.createdAt || '',
+        audioFile: `records/${r.id}.bin`,
+      })),
+    };
+  }
+
+  function parseBackupManifest(text) {
+    const m = JSON.parse(text);
+    if (m.format !== BACKUP_FORMAT) throw new Error('不是练声平台备份文件');
+    if (m.version > BACKUP_VERSION) throw new Error('备份版本过新，请使用更新的平台版本导入');
+    if (!Array.isArray(m.tracks) || !Array.isArray(m.records)) throw new Error('备份清单结构损坏');
+    return m;
+  }
+
+  function buildBackupReadme(manifest) {
+    return [
+      '练声平台 · 完整备份',
+      '========================================',
+      '备份时间（北京时间）：' + manifest.exportedAt,
+      '格式版本：' + manifest.version,
+      '曲目：' + manifest.tracks.length + ' 首',
+      '练习记录：' + manifest.records.length + ' 条',
+      '',
+      '内容：',
+      '  manifest.json   设置、曲目元数据、练习记录元数据',
+      '  tracks/*.bin    8 首练习曲伴奏原始字节',
+      '  records/*.bin   每条录音的原始字节',
+      '',
+      '还原方法：打开练声平台 →「导出与备份」→「导入备份」→ 选择本 ZIP。',
+      '导入会覆盖当前浏览器中的同名数据，请先确认。',
+      '',
+      '本备份是普通 ZIP + JSON，可用任意解压软件打开，不依赖本平台。',
+    ].join('\r\n');
+  }
+
+  return {
+    utf8, fromUtf8, concatBytes, crc32, zipCreate, zipRead,
+    safeName, mimeToExt, pad2, beijingParts, buildFileName,
+    toCSV, recordsToCSV, recordsToJSON, tracksToMarkdown, buildReadme,
+    BACKUP_FORMAT, BACKUP_VERSION, makeBackupManifest, parseBackupManifest, buildBackupReadme,
+  };
+});
+
+</script>
+<script>
+/*
+ * 练声平台 · 主程序
+ * 纯浏览器、无后端、无框架、无运行时外部依赖。所有数据存于 IndexedDB，可完整导出为 ZIP。
+ * 依赖：lib/core.js (window.LSCore)
+ */
+(function () {
+  'use strict';
+
+  const C = window.LSCore;
+  const APP_VERSION = '1.0.0';
+  const DB_NAME = 'liansheng-platform';
+  const DB_VERSION = 1;
+
+  const DEFAULT_SETTINGS = {
+    student: '', teacher: '', template: '{date}_{no}_{name}',
+    rate: 1, mix: 0.5, monitor: true, includeTrackAudio: true,
+    noticeDismissed: false,
+  };
+
+  // 初始 8 首曲目沿用原有练习顺序与名称；练习要求/说明为占位，请按老师当前要求修改。
+  const DEFAULT_TRACKS = [
+    { id: 't1', no: 1, name: '闭合',         requirement: '（待填写老师当前要求：次数、音域、时长等）', note: '', rate: 1 },
+    { id: 't2', no: 2, name: '真假声',       requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't3', no: 3, name: '咽喉音',       requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't4', no: 4, name: '弱混',         requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't5', no: 5, name: 'bor强混',      requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't6', no: 6, name: '气混声（抒情歌曲）', requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't7', no: 7, name: 'R&B歌曲',      requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+    { id: 't8', no: 8, name: '律动练习曲',   requirement: '（待填写老师当前要求）', note: '', rate: 1 },
+  ];
+
+  const state = {
+    tracks: [], records: [], settings: { ...DEFAULT_SETTINGS },
+    date: C.beijingParts().date,
+    filterDate: '',
+    selected: new Set(),
+    trackRate: {},
+    recording: null,
+    playingEl: null,
+    memoryOnly: false,
+    busy: false,
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const urls = new Set();
+  const objUrl = (blob) => { const u = URL.createObjectURL(blob); urls.add(u); return u; };
+  const revokeUrls = () => { for (const u of urls) URL.revokeObjectURL(u); urls.clear(); };
+  const uid = () => (globalThis.crypto && crypto.randomUUID)
+    ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  const fmtDur = (s) => (s == null ? '—' : (Number(s) < 60 ? Number(s).toFixed(1) + ' s' : Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0')));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------------- IndexedDB ---------------- */
+  let db = null;
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in globalThis)) { reject(new Error('此浏览器不支持 IndexedDB')); return; }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        if (!d.objectStoreNames.contains('tracks')) d.createObjectStore('tracks', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('records')) d.createObjectStore('records', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+      };
+      req.onsuccess = () => { db = req.result; resolve(db); };
+      req.onerror = () => reject(req.error || new Error('无法打开本地数据库'));
+      req.onblocked = () => reject(new Error('数据库被其他标签页占用，请关闭其他页面后重试'));
+    });
+  }
+  function idb(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, mode);
+      const req = fn(tx.objectStore(store));
+      let result;
+      if (req) req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('事务中止'));
+    });
+  }
+  function idbMulti(stores, fn) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(stores, 'readwrite');
+      fn(tx);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('事务中止'));
+    });
+  }
+  const dbGetAll = (s) => db ? idb(s, 'readonly', (o) => o.getAll()) : Promise.resolve([]);
+  const dbPut = (s, v) => db ? idb(s, 'readwrite', (o) => o.put(v)) : Promise.resolve();
+  const dbDelete = (s, k) => db ? idb(s, 'readwrite', (o) => o.delete(k)) : Promise.resolve();
+  const dbClear = (s) => db ? idb(s, 'readwrite', (o) => o.clear()) : Promise.resolve();
+  const saveSettings = () => dbPut('settings', { key: 'main', value: state.settings });
+
+  async function loadState() {
+    const [tracks, records, settingsRows] = await Promise.all([
+      dbGetAll('tracks'), dbGetAll('records'), dbGetAll('settings'),
+    ]);
+    const saved = settingsRows.find((r) => r.key === 'main');
+    state.settings = { ...DEFAULT_SETTINGS, ...(saved ? saved.value : {}) };
+    state.tracks = tracks.length ? tracks.sort((a, b) => a.no - b.no) : DEFAULT_TRACKS.map((t) => ({ ...t }));
+    state.records = records;
+    if (!tracks.length && db) {
+      await idbMulti(['tracks'], (tx) => { for (const t of state.tracks) tx.objectStore('tracks').put(t); });
+    }
+    if (!saved && db) await saveSettings();
+  }
+
+  /* ---------------- 小工具 ---------------- */
+  let toastTimer = null;
+  function toast(msg, kind) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = 'sr'; }, 4200);
+  }
+  function setProgress(id, text) { const el = $(id); if (el) el.textContent = text || ''; }
+  function withBusy(fn) {
+    return async function (...args) {
+      if (state.busy) { toast('正在处理上一项，请稍候', 'err'); return; }
+      state.busy = true;
+      try { await fn(...args); }
+      catch (e) { console.error(e); toast('操作失败：' + (e && e.message ? e.message : e), 'err'); }
+      finally { state.busy = false; }
+    };
+  }
+
+  async function deliver(blob, filename, wantShare) {
+    const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+    if (wantShare !== false && navigator.canShare && navigator.share) {
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          toast('已打开系统「保存或分享文件」面板', 'ok');
+          return 'shared';
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') { toast('已取消分享'); return 'cancelled'; }
+      }
+    }
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = u; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast('已开始下载：' + filename, 'ok');
+    return 'downloaded';
+  }
+
+  function uniquePath(name, used) {
+    if (!used.has(name)) { used.add(name); return name; }
+    const dot = name.lastIndexOf('.');
+    const base = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : '';
+    let i = 2;
+    while (used.has(base + '-' + i + ext)) i++;
+    const n = base + '-' + i + ext;
+    used.add(n);
+    return n;
+  }
+
+  function sortedTracks() { return [...state.tracks].sort((a, b) => a.no - b.no); }
+  function sortedRecords(list) {
+    return [...list].sort((a, b) => String(a.date).localeCompare(String(b.date))
+      || (a.no - b.no) || String(a.createdAt).localeCompare(String(b.createdAt)));
+  }
+  function selectedRecords() { return sortedRecords(state.records.filter((r) => state.selected.has(r.id) && r.blob)); }
+
+  /* ---------------- 渲染 ---------------- */
+  function renderAll() {
+    revokeUrls();
+    renderHeader();
+    renderToday();
+    renderTracksTable();
+    renderRecords();
+    renderSettings();
+    updateStorage();
+  }
+
+  function renderHeader() {
+    $('#global-date').value = state.date;
+    $('#global-student').value = state.settings.student || '';
+    $('#global-teacher').value = state.settings.teacher || '';
+    $('#today-date-label').textContent = state.date;
+    $('#filter-date').value = state.filterDate || '';
+    $('#notice').style.display = state.settings.noticeDismissed ? 'none' : 'flex';
+    const todays = state.records.filter((r) => r.date === state.date);
+    $('#today-count').textContent = todays.length;
+    $('#all-count').textContent = state.records.length;
+    $('#about-version').textContent = '练声平台 v' + APP_VERSION + ' · 本地优先静态版 · 数据存于本机 IndexedDB'
+      + (state.memoryOnly ? '（当前为内存模式：刷新即丢失，请立刻导出备份）' : '');
+  }
+
+  const RATE_OPTIONS = [0.25, 0.5, 0.8, 1, 1.25, 1.5];
+  function rateSelect(id, value) {
+    return '<select class="rate-sel" data-rate-id="' + esc(id) + '" aria-label="伴奏速度">'
+      + RATE_OPTIONS.map((r) => '<option value="' + r + '"' + (Number(value || 1) === r ? ' selected' : '') + '>' + r + '×</option>').join('')
+      + '</select>';
+  }
+
+  function renderToday() {
+    const box = $('#track-cards');
+    box.innerHTML = sortedTracks().map((t) => {
+      const takes = state.records.filter((r) => r.date === state.date && r.trackId === t.id);
+      const isRec = state.recording && state.recording.trackId === t.id;
+      const audioTag = t.audio && t.audio.blob
+        ? '<span class="badge">伴奏：' + esc(t.audio.fileName) + '</span>'
+        : '<span class="badge">未导入伴奏（可只录人声）</span>';
+      return '<div class="track-card" data-track="' + esc(t.id) + '">'
+        + '<div class="track-head"><span class="track-no">' + C.pad2(t.no) + '</span>'
+        + '<span class="track-name">' + esc(t.name) + '</span>' + audioTag + '</div>'
+        + '<p class="track-meta"><b>练习要求：</b>' + (esc(t.requirement) || '—') + '</p>'
+        + (t.note ? '<p class="track-meta"><b>说明：</b>' + esc(t.note) + '</p>' : '')
+        + '<div class="track-actions">'
+        + '<button class="btn small" data-action="play-backing" data-id="' + esc(t.id) + '"' + (t.audio && t.audio.blob ? '' : ' disabled') + '>▶ 播放伴奏</button>'
+        + '<button class="btn small" data-action="stop-backing">■ 停止</button>'
+        + '<label class="field">速度 ' + rateSelect(t.id, t.rate || state.settings.rate) + '</label>'
+        + '<button class="btn small" data-action="change-track-audio" data-id="' + esc(t.id) + '">' + (t.audio && t.audio.blob ? '更换伴奏' : '导入伴奏') + '</button>'
+        + '<span class="spacer"></span>'
+        + (isRec
+          ? '<button class="btn small rec stop" data-action="stop-rec">⏹ 停止并保存 <span id="rec-timer"></span></button>'
+          : '<button class="btn small rec" data-action="start-rec" data-id="' + esc(t.id) + '">● 开始录音</button>')
+        + '<button class="btn small" data-action="upload-take" data-id="' + esc(t.id) + '">⬆ 上传音频</button>'
+        + '</div>'
+        + (takes.length
+          ? takes.map((r) => '<div class="take">'
+            + '<span class="fname">' + esc(r.fileName) + '</span>'
+            + '<span class="badge">' + fmtDur(r.duration) + ' · ' + (r.size / 1024 / 1024).toFixed(2) + ' MB</span>'
+            + '<audio controls preload="none" src="' + objUrl(r.blob) + '"></audio>'
+            + '<button class="btn small" data-action="download-record" data-rid="' + esc(r.id) + '">⬇ 下载</button>'
+            + '<button class="btn small danger" data-action="delete-record" data-rid="' + esc(r.id) + '">删除</button>'
+            + '</div>').join('')
+          : '<p class="track-meta" style="margin-top:12px">今日暂无录音。</p>')
+        + '</div>';
+    }).join('');
+    if (state.recording) updateRecTimer();
+  }
+
+  function renderTracksTable() {
+    $('#tracks-tbody').innerHTML = sortedTracks().map((t, i, arr) => {
+      const audioCell = t.audio && t.audio.blob
+        ? esc(t.audio.fileName) + '<br><button class="btn small" data-action="download-track-audio" data-id="' + esc(t.id) + '">⬇ 下载</button>'
+          + ' <button class="btn small danger" data-action="remove-track-audio" data-id="' + esc(t.id) + '">移除</button>'
+        : '<button class="btn small" data-action="change-track-audio" data-id="' + esc(t.id) + '">导入音频</button>';
+      return '<tr>'
+        + '<td class="narrow"><b>' + C.pad2(t.no) + '</b><br>'
+        + '<button class="btn small" data-action="move-track" data-id="' + esc(t.id) + '" data-dir="-1" ' + (i === 0 ? 'disabled' : '') + '>↑</button> '
+        + '<button class="btn small" data-action="move-track" data-id="' + esc(t.id) + '" data-dir="1" ' + (i === arr.length - 1 ? 'disabled' : '') + '>↓</button></td>'
+        + '<td><input type="text" data-field="name" data-id="' + esc(t.id) + '" value="' + esc(t.name) + '"></td>'
+        + '<td><textarea data-field="requirement" data-id="' + esc(t.id) + '">' + esc(t.requirement) + '</textarea></td>'
+        + '<td><textarea data-field="note" data-id="' + esc(t.id) + '">' + esc(t.note) + '</textarea></td>'
+        + '<td>' + audioCell + '</td>'
+        + '<td><button class="btn small danger" data-action="delete-track" data-id="' + esc(t.id) + '">删除曲目</button></td>'
+        + '</tr>';
+    }).join('') || '<tr><td colspan="6">还没有曲目，点「＋ 新增曲目」。</td></tr>';
+  }
+
+  function renderRecords() {
+    const list = sortedRecords(state.records.filter((r) => !state.filterDate || r.date === state.filterDate));
+    $('#records-tbody').innerHTML = list.map((r) => '<tr>'
+      + '<td><input type="checkbox" data-sel="' + esc(r.id) + '"' + (state.selected.has(r.id) ? ' checked' : '') + '></td>'
+      + '<td>' + esc(r.date) + '</td><td>' + C.pad2(r.no) + '</td><td>' + esc(r.name) + '</td>'
+      + '<td><span class="fname">' + esc(r.fileName) + '</span></td>'
+      + '<td>' + fmtDur(r.duration) + '</td>'
+      + '<td><button class="btn small" data-action="download-record" data-rid="' + esc(r.id) + '">⬇</button> '
+      + '<button class="btn small danger" data-action="delete-record" data-rid="' + esc(r.id) + '">删</button></td>'
+      + '</tr>').join('') || '<tr><td colspan="7">没有练习记录。先在「今日练习」录一条或上传音频。</td></tr>';
+    setProgress('#records-progress', '显示 ' + list.length + ' 条，已选 ' + selectedRecords().length + ' 条');
+  }
+
+  function renderSettings() {
+    $('#set-template').value = state.settings.template;
+    $('#set-rate').value = String(state.settings.rate);
+    $('#set-mix').value = String(state.settings.mix);
+    $('#set-monitor').checked = !!state.settings.monitor;
+    $('#set-include-track-audio').checked = !!state.settings.includeTrackAudio;
+    const first = sortedTracks()[0];
+    $('#name-preview').textContent = C.buildFileName({
+      date: state.date, no: first ? first.no : 1, name: first ? first.name : '闭合',
+      ext: 'webm', template: state.settings.template,
+      time: C.beijingParts().time, teacher: state.settings.teacher, student: state.settings.student,
+    });
+  }
+
+  async function updateStorage() {
+    if (!navigator.storage || !navigator.storage.estimate) { $('#storage-used').textContent = '不可用'; return; }
+    try {
+      const e = await navigator.storage.estimate();
+      const mb = (n) => (n / 1024 / 1024).toFixed(1) + ' MB';
+      $('#storage-used').textContent = mb(e.usage || 0);
+      $('#storage-quota').textContent = mb(e.quota || 0);
+    } catch (_) { $('#storage-used').textContent = '不可用'; }
+  }
+
+  /* ---------------- 录音 ---------------- */
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const list = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/mpeg'];
+    for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (_) { } }
+    return '';
+  }
+
+  function updateRecTimer() {
+    const el = $('#rec-timer');
+    if (el && state.recording) el.textContent = Math.floor((Date.now() - state.recording.startedAt) / 1000) + 's';
+  }
+
+  async function startRecording(trackId) {
+    if (state.recording) { toast('请先停止当前录音', 'err'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      toast('当前环境不支持浏览器录音，请改用「上传音频」导入已录好的文件。', 'err'); return;
+    }
+    const track = state.tracks.find((t) => t.id === trackId);
+    if (!track) return;
+    let mic;
+    try {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) {
+      toast('无法访问麦克风：' + (e && e.message ? e.message : e) + '。可改用「上传音频」。', 'err'); return;
+    }
+    let ctx, audioEl = null, audioUrl = null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      const dest = ctx.createMediaStreamDestination();
+      ctx.createMediaStreamSource(mic).connect(dest); // 麦克风 → 成品（增益 1.0）
+
+      if (track.audio && track.audio.blob && state.settings.monitor) {
+        audioUrl = URL.createObjectURL(track.audio.blob);
+        audioEl = new Audio();
+        audioEl.src = audioUrl;
+        audioEl.preload = 'auto';
+        audioEl.playbackRate = Number(track.rate || state.settings.rate || 1);
+        audioEl.preservesPitch = true;
+        const src = ctx.createMediaElementSource(audioEl);
+        const mon = ctx.createGain(); mon.gain.value = 1;   // 监听支路 100%
+        src.connect(mon); mon.connect(ctx.destination);
+        const mix = Number(state.settings.mix || 0);
+        if (mix > 0) { const g = ctx.createGain(); g.gain.value = mix; src.connect(g); g.connect(dest); }
+      }
+      const mime = pickRecorderMime();
+      const rec = new MediaRecorder(dest.stream, mime ? { mimeType: mime } : undefined);
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onerror = (e) => toast('录音出错：' + (e.error ? e.error.message : '未知'), 'err');
+      rec.onstop = () => finalizeRecording();
+      state.recording = { trackId, startedAt: Date.now(), mic, ctx, audioEl, audioUrl, rec, chunks, timer: null };
+      rec.start(250);
+      try { await ctx.resume(); if (audioEl) await audioEl.play(); } catch (_) { /* 自动播放被拦截，仍可录人声 */ }
+      state.recording.timer = setInterval(updateRecTimer, 500);
+      renderToday();
+      toast('录音中：伴奏监听 100%，成品伴奏增益 ' + state.settings.mix, 'ok');
+    } catch (e) {
+      try { mic.getTracks().forEach((t) => t.stop()); } catch (_) { }
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      if (ctx) try { ctx.close(); } catch (_) { }
+      state.recording = null;
+      toast('录音初始化失败：' + (e && e.message ? e.message : e) + '。可改用「上传音频」。', 'err');
+    }
+  }
+
+  async function finalizeRecording() {
+    const r = state.recording;
+    state.recording = null;
+    if (!r) return;
+    if (r.timer) clearInterval(r.timer);
+    try { if (r.audioEl) r.audioEl.pause(); } catch (_) { }
+    try { r.ctx.close(); } catch (_) { }
+    try { r.mic.getTracks().forEach((t) => t.stop()); } catch (_) { }
+    if (r.audioUrl) URL.revokeObjectURL(r.audioUrl);
+    const blob = new Blob(r.chunks, { type: r.rec.mimeType || 'audio/webm' });
+    if (blob.size < 256) { toast('录音过短或为空，未保存', 'err'); renderAll(); return; }
+    try {
+      await saveRecord({ blob, sourceFileName: '', duration: (Date.now() - r.startedAt) / 1000, trackId: r.trackId });
+      toast('已保存并按规范命名', 'ok');
+    } catch (e) { toast('保存失败：' + e.message, 'err'); }
+    renderAll();
+  }
+
+  function stopRecording() {
+    if (!state.recording) return;
+    try { state.recording.rec.stop(); } catch (_) { finalizeRecording(); }
+  }
+
+  /* ---------------- 记录 ---------------- */
+  async function saveRecord(opt) {
+    const track = state.tracks.find((t) => t.id === opt.trackId);
+    if (!track) throw new Error('曲目不存在');
+    const now = C.beijingParts();
+    const ext = C.mimeToExt(opt.blob.type, opt.sourceFileName);
+    const common = {
+      date: state.date, no: track.no, name: track.name, ext,
+      template: state.settings.template, time: now.time,
+      teacher: state.settings.teacher, student: state.settings.student,
+    };
+    let fileName = C.buildFileName(common);
+    if (state.records.some((r) => r.fileName === fileName)) {
+      let i = 2;
+      while (state.records.some((r) => r.fileName === C.buildFileName({ ...common, suffix: i }))) i++;
+      fileName = C.buildFileName({ ...common, suffix: i });
+    }
+    const rec = {
+      id: uid(), date: state.date, trackId: track.id, no: track.no, name: track.name,
+      fileName, mime: opt.blob.type || 'application/octet-stream', size: opt.blob.size,
+      duration: opt.duration == null ? null : Number(opt.duration),
+      note: '', createdAt: now.datetime, blob: opt.blob,
+    };
+    state.records.push(rec);
+    await dbPut('records', rec);
+    return rec;
+  }
+
+  /* ---------------- 导出 ---------------- */
+  async function buildExportZip(records, scopeLabel) {
+    const usable = records.filter((r) => r && r.blob);
+    const sorted = sortedRecords(usable);
+    const entries = [];
+    const used = new Set();
+    let done = 0;
+    for (const r of sorted) {
+      entries.push({ name: uniquePath('录音/' + r.fileName, used), data: new Uint8Array(await r.blob.arrayBuffer()) });
+      done++;
+      if (done % 4 === 0) setProgress('#export-progress', '正在打包录音 ' + done + '/' + sorted.length);
+    }
+    if (state.settings.includeTrackAudio) {
+      for (const t of sortedTracks()) {
+        if (!t.audio || !t.audio.blob) continue;
+        const nm = '曲目音频/' + C.pad2(t.no) + '_' + C.safeName(t.name) + '.' + C.mimeToExt(t.audio.mime, t.audio.fileName);
+        entries.push({ name: uniquePath(nm, used), data: new Uint8Array(await t.audio.blob.arrayBuffer()) });
+      }
+    }
+    const exportedAt = C.beijingParts().datetime;
+    entries.push({ name: '练习记录.csv', data: C.recordsToCSV(sorted) });
+    entries.push({ name: '练习记录.json', data: C.recordsToJSON(sorted) });
+    entries.push({ name: '曲目清单.md', data: C.tracksToMarkdown(sortedTracks()) });
+    entries.push({
+      name: '说明.txt',
+      data: C.buildReadme({
+        exportedAt, scope: scopeLabel, template: state.settings.template,
+        student: state.settings.student, teacher: state.settings.teacher,
+        tracks: sortedTracks(), records: sorted,
+      }),
+    });
+    setProgress('#export-progress', '正在生成 ZIP（' + entries.length + ' 个文件）…');
+    return new Blob([C.zipCreate(entries)], { type: 'application/zip' });
+  }
+
+  async function exportRecords(records, scopeLabel, tag) {
+    if (!records.length) { toast('没有可导出的录音', 'err'); return; }
+    const zip = await buildExportZip(records, scopeLabel);
+    setProgress('#export-progress', '');
+    setProgress('#today-progress', '');
+    const t = C.beijingParts().time;
+    await deliver(zip, '练声作业_' + tag + '_' + t + '.zip');
+    toast('作业包已生成：' + records.length + ' 条录音，' + (zip.size / 1024 / 1024).toFixed(2) + ' MB', 'ok');
+  }
+
+  /* ---------------- 备份 / 还原 ---------------- */
+  async function exportBackup() {
+    const exportedAt = C.beijingParts().datetime;
+    const tracks = state.tracks.filter((t) => !t.audio || t.audio.blob);
+    const records = state.records.filter((r) => r.blob);
+    const manifest = C.makeBackupManifest({ settings: state.settings, tracks, records }, exportedAt);
+    const entries = [
+      { name: 'manifest.json', data: JSON.stringify(manifest, null, 2) },
+      { name: 'README.txt', data: C.buildBackupReadme(manifest) },
+    ];
+    let n = 0;
+    for (const t of tracks) {
+      if (!t.audio || !t.audio.blob) continue;
+      entries.push({ name: 'tracks/' + t.id + '.bin', data: new Uint8Array(await t.audio.blob.arrayBuffer()) });
+      n++;
+      if (n % 3 === 0) setProgress('#backup-progress', '正在备份伴奏 ' + n + '/' + tracks.filter((x) => x.audio && x.audio.blob).length);
+    }
+    n = 0;
+    for (const r of records) {
+      entries.push({ name: 'records/' + r.id + '.bin', data: new Uint8Array(await r.blob.arrayBuffer()) });
+      n++;
+      if (n % 5 === 0) setProgress('#backup-progress', '正在备份录音 ' + n + '/' + records.length);
+    }
+    setProgress('#backup-progress', '正在生成备份 ZIP…');
+    const zip = new Blob([C.zipCreate(entries)], { type: 'application/zip' });
+    setProgress('#backup-progress', '');
+    await deliver(zip, '练声平台备份_' + state.date + '_' + C.beijingParts().time + '.zip');
+    toast('完整备份已导出：' + tracks.length + ' 首曲目、' + records.length + ' 条录音', 'ok');
+  }
+
+  async function importBackup(file) {
+    setProgress('#backup-progress', '正在读取备份…');
+    const entries = await C.zipRead(new Uint8Array(await file.arrayBuffer()));
+    const map = new Map(entries.map((e) => [e.name, e]));
+    const bad = entries.filter((e) => !e.crcOk);
+    if (bad.length) throw new Error('备份中有 ' + bad.length + ' 个文件 CRC 校验失败，可能已损坏');
+    const mj = map.get('manifest.json');
+    if (!mj) throw new Error('备份缺少 manifest.json');
+    const manifest = C.parseBackupManifest(C.fromUtf8(mj.data));
+
+    const tracks = manifest.tracks.map((m) => {
+      const f = m.audioFile ? map.get(m.audioFile) : null;
+      return {
+        id: m.id, no: m.no, name: m.name, requirement: m.requirement || '',
+        note: m.note || '', rate: 1, updatedAt: m.updatedAt || '',
+        audio: f ? {
+          blob: new Blob([f.data], { type: m.audioMime || 'application/octet-stream' }),
+          fileName: m.audioFileName || '伴奏', mime: m.audioMime || 'application/octet-stream', size: f.data.length,
+        } : null,
+      };
+    });
+    const records = [];
+    for (const m of manifest.records) {
+      const f = map.get(m.audioFile);
+      if (!f) continue;
+      records.push({
+        id: m.id, date: m.date, trackId: m.trackId, no: m.no, name: m.name,
+        fileName: m.fileName, mime: m.mime || 'application/octet-stream', size: m.size,
+        duration: m.duration, note: m.note || '', createdAt: m.createdAt || '',
+        blob: new Blob([f.data], { type: m.mime || 'application/octet-stream' }),
+      });
+    }
+    const settings = { ...DEFAULT_SETTINGS, ...(manifest.settings || {}) };
+    if (db) {
+      await idbMulti(['tracks', 'records', 'settings'], (tx) => {
+        tx.objectStore('tracks').clear(); tx.objectStore('records').clear(); tx.objectStore('settings').clear();
+        for (const t of tracks) tx.objectStore('tracks').put(t);
+        for (const r of records) tx.objectStore('records').put(r);
+        tx.objectStore('settings').put({ key: 'main', value: settings });
+      });
+    }
+    state.tracks = tracks; state.records = records; state.settings = settings;
+    state.selected.clear();
+    setProgress('#backup-progress', '');
+    renderAll();
+    toast('备份已还原：' + tracks.length + ' 首曲目、' + records.length + ' 条录音', 'ok');
+  }
+
+  /* ---------------- 动作 ---------------- */
+  let pendingTrackAudioId = null;
+  let pendingUploadTrackId = null;
+
+  const actions = {
+    'dismiss-notice': async () => { state.settings.noticeDismissed = true; await saveSettings(); renderHeader(); },
+    'export-today': withBusy(async () => {
+      const list = state.records.filter((r) => r.date === state.date && r.blob);
+      await exportRecords(list, '今日作业（' + state.date + '）', state.date);
+    }),
+    'export-all': withBusy(async () => {
+      await exportRecords(state.records.filter((r) => r.blob), '全部日期录音', '全部日期');
+    }),
+    'export-selected': withBusy(async () => {
+      await exportRecords(selectedRecords(), '选中的录音', '选中');
+    }),
+    'bulk-audio': () => { $('#file-bulk-audio').click(); },
+    'add-track': withBusy(async () => {
+      const no = state.tracks.length ? Math.max(...state.tracks.map((t) => t.no)) + 1 : 1;
+      const t = { id: uid(), no, name: '新曲目 ' + no, requirement: '', note: '', rate: 1 };
+      state.tracks.push(t); await dbPut('tracks', t); renderAll();
+      toast('已新增曲目，请在表格里修改名称与要求', 'ok');
+    }),
+    'move-track': withBusy(async (el) => {
+      const id = el.dataset.id, dir = Number(el.dataset.dir);
+      const arr = sortedTracks();
+      const i = arr.findIndex((t) => t.id === id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= arr.length) return;
+      const a = arr[i], b = arr[j];
+      const tmp = a.no; a.no = b.no; b.no = tmp;
+      await idbMulti(['tracks'], (tx) => { tx.objectStore('tracks').put(a); tx.objectStore('tracks').put(b); });
+      renderAll();
+    }),
+    'delete-track': withBusy(async (el) => {
+      const t = state.tracks.find((x) => x.id === el.dataset.id);
+      if (!t) return;
+      const linked = state.records.filter((r) => r.trackId === t.id).length;
+      if (!confirm('删除曲目「' + t.name + '」？' + (linked ? '其下 ' + linked + ' 条练习记录会保留，但不再关联曲目。' : ''))) return;
+      state.tracks = state.tracks.filter((x) => x.id !== t.id);
+      await dbDelete('tracks', t.id); renderAll();
+    }),
+    'change-track-audio': (el) => { pendingTrackAudioId = el.dataset.id; $('#file-track-audio').click(); },
+    'remove-track-audio': withBusy(async (el) => {
+      const t = state.tracks.find((x) => x.id === el.dataset.id); if (!t) return;
+      t.audio = null; await dbPut('tracks', t); renderAll();
+    }),
+    'download-track-audio': (el) => {
+      const t = state.tracks.find((x) => x.id === el.dataset.id);
+      if (t && t.audio && t.audio.blob) deliver(t.audio.blob, t.audio.fileName);
+    },
+    'play-backing': (el) => {
+      const t = state.tracks.find((x) => x.id === el.dataset.id);
+      if (!t || !t.audio || !t.audio.blob) { toast('这首还没有伴奏，请先导入', 'err'); return; }
+      if (state.playingEl) { try { state.playingEl.pause(); } catch (_) { } }
+      const a = new Audio(objUrl(t.audio.blob));
+      a.playbackRate = Number(t.rate || state.settings.rate || 1);
+      a.preservesPitch = true;
+      a.play().catch((e) => toast('播放失败：' + e.message, 'err'));
+      state.playingEl = a;
+    },
+    'stop-backing': () => { if (state.playingEl) { try { state.playingEl.pause(); } catch (_) { } state.playingEl = null; } },
+    'start-rec': (el) => startRecording(el.dataset.id),
+    'stop-rec': () => stopRecording(),
+    'upload-take': (el) => { pendingUploadTrackId = el.dataset.id; $('#file-upload-take').click(); },
+    'download-record': (el) => {
+      const r = state.records.find((x) => x.id === el.dataset.rid);
+      if (r && r.blob) deliver(r.blob, r.fileName);
+    },
+    'delete-record': withBusy(async (el) => {
+      const r = state.records.find((x) => x.id === el.dataset.rid); if (!r) return;
+      if (!confirm('删除录音「' + r.fileName + '」？此操作不可撤销（建议先导出备份）。')) return;
+      state.records = state.records.filter((x) => x.id !== r.id);
+      state.selected.delete(r.id);
+      await dbDelete('records', r.id); renderAll();
+    }),
+    'filter-clear': () => { state.filterDate = ''; renderHeader(); renderRecords(); },
+    'select-all': () => {
+      state.records.filter((r) => !state.filterDate || r.date === state.filterDate).forEach((r) => state.selected.add(r.id));
+      renderRecords();
+    },
+    'select-none': () => { state.selected.clear(); renderRecords(); },
+    'export-records-csv': withBusy(async () => {
+      const list = sortedRecords(state.records.filter((r) => !state.filterDate || r.date === state.filterDate));
+      await deliver(new Blob([C.recordsToCSV(list)], { type: 'text/csv;charset=utf-8' }), '练习记录_' + state.date + '.csv', false);
+    }),
+    'export-tracks-md': withBusy(async () => {
+      await deliver(new Blob([C.tracksToMarkdown(sortedTracks())], { type: 'text/markdown;charset=utf-8' }), '曲目清单_' + state.date + '.md', false);
+    }),
+    'export-tracks-zip': withBusy(async () => {
+      const entries = [], used = new Set();
+      for (const t of sortedTracks()) {
+        if (!t.audio || !t.audio.blob) continue;
+        entries.push({
+          name: uniquePath(C.pad2(t.no) + '_' + C.safeName(t.name) + '.' + C.mimeToExt(t.audio.mime, t.audio.fileName), used),
+          data: new Uint8Array(await t.audio.blob.arrayBuffer()),
+        });
+      }
+      if (!entries.length) { toast('还没有导入任何伴奏音频', 'err'); return; }
+      entries.push({ name: '曲目清单.md', data: C.tracksToMarkdown(sortedTracks()) });
+      await deliver(new Blob([C.zipCreate(entries)], { type: 'application/zip' }), '曲目音频_' + state.date + '.zip');
+    }),
+    'export-backup': withBusy(exportBackup),
+    'import-backup': () => { $('#file-backup').click(); },
+    'request-persist': async () => {
+      if (!navigator.storage || !navigator.storage.persist) { toast('此浏览器不支持持久化存储申请', 'err'); return; }
+      const ok = await navigator.storage.persist();
+      toast(ok ? '已获得持久化存储许可' : '浏览器未授予持久化许可，请更频繁地导出备份', ok ? 'ok' : 'err');
+    },
+    'clear-all': withBusy(async () => {
+      if (!confirm('⚠️ 将清空本机全部曲目、伴奏、录音和设置，且不可撤销。\n\n强烈建议先点「导出完整备份 ZIP」。确定继续？')) return;
+      if (!confirm('请再次确认：真的要清空全部本地数据吗？')) return;
+      if (db) await idbMulti(['tracks', 'records', 'settings'], (tx) => {
+        tx.objectStore('tracks').clear(); tx.objectStore('records').clear(); tx.objectStore('settings').clear();
+      });
+      state.tracks = DEFAULT_TRACKS.map((t) => ({ ...t }));
+      state.records = []; state.settings = { ...DEFAULT_SETTINGS }; state.selected.clear();
+      await saveSettings();
+      renderAll(); toast('已清空并恢复为 8 首默认曲目', 'ok');
+    }),
+  };
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bind() {
+    $('#tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-tab]'); if (!b) return;
+      $$('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+      $$('section.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + b.dataset.tab));
+    });
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]'); if (!el) return;
+      const fn = actions[el.dataset.action];
+      if (fn) { e.preventDefault(); Promise.resolve(fn(el)).catch((err) => { console.error(err); toast('操作失败：' + err.message, 'err'); }); }
+    });
+
+    $('#global-date').addEventListener('change', (e) => { state.date = e.target.value || C.beijingParts().date; renderAll(); });
+    $('#global-student').addEventListener('change', async (e) => { state.settings.student = e.target.value; await saveSettings(); renderSettings(); });
+    $('#global-teacher').addEventListener('change', async (e) => { state.settings.teacher = e.target.value; await saveSettings(); renderSettings(); });
+    $('#filter-date').addEventListener('change', (e) => { state.filterDate = e.target.value; renderRecords(); });
+
+    $('#tracks-tbody').addEventListener('change', async (e) => {
+      const el = e.target.closest('[data-field]'); if (!el) return;
+      const t = state.tracks.find((x) => x.id === el.dataset.id); if (!t) return;
+      t[el.dataset.field] = el.value;
+      await dbPut('tracks', t);
+      renderHeader(); renderToday();
+    });
+
+    document.addEventListener('change', async (e) => {
+      const sel = e.target.closest('.rate-sel');
+      if (sel) {
+        const t = state.tracks.find((x) => x.id === sel.dataset.rateId);
+        if (t) { t.rate = Number(sel.value); await dbPut('tracks', t); if (state.playingEl) state.playingEl.playbackRate = t.rate; }
+        return;
+      }
+      const cb = e.target.closest('[data-sel]');
+      if (cb) { cb.checked ? state.selected.add(cb.dataset.sel) : state.selected.delete(cb.dataset.sel); renderRecords(); }
+    });
+
+    $('#set-template').addEventListener('input', async (e) => { state.settings.template = e.target.value || '{date}_{no}_{name}'; await saveSettings(); renderSettings(); });
+    $('#set-rate').addEventListener('change', async (e) => { state.settings.rate = Number(e.target.value); await saveSettings(); });
+    $('#set-mix').addEventListener('change', async (e) => { state.settings.mix = Number(e.target.value); await saveSettings(); });
+    $('#set-monitor').addEventListener('change', async (e) => { state.settings.monitor = e.target.checked; await saveSettings(); });
+    $('#set-include-track-audio').addEventListener('change', async (e) => { state.settings.includeTrackAudio = e.target.checked; await saveSettings(); });
+
+    $('#file-track-audio').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!file || !pendingTrackAudioId) return;
+      const t = state.tracks.find((x) => x.id === pendingTrackAudioId); pendingTrackAudioId = null;
+      if (!t) return;
+      t.audio = { blob: file, fileName: file.name, mime: file.type || 'application/octet-stream', size: file.size };
+      await dbPut('tracks', t); renderAll();
+      toast('已为「' + t.name + '」导入伴奏：' + file.name, 'ok');
+    });
+
+    $('#file-bulk-audio').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []); e.target.value = '';
+      if (!files.length) return;
+      const arr = sortedTracks();
+      const n = Math.min(files.length, arr.length);
+      for (let i = 0; i < n; i++) {
+        const f = files[i];
+        arr[i].audio = { blob: f, fileName: f.name, mime: f.type || 'application/octet-stream', size: f.size };
+        await dbPut('tracks', arr[i]);
+      }
+      renderAll();
+      toast('已按顺序为前 ' + n + ' 首曲目导入伴奏' + (files.length > arr.length ? '（多余 ' + (files.length - arr.length) + ' 个文件未使用）' : ''), 'ok');
+    });
+
+    $('#file-upload-take').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!file || !pendingUploadTrackId) return;
+      const trackId = pendingUploadTrackId; pendingUploadTrackId = null;
+      let duration = null;
+      try {
+        const buf = await file.arrayBuffer();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { const ctx = new AC(); const audio = await ctx.decodeAudioData(buf.slice(0)); duration = audio.duration; await ctx.close(); }
+      } catch (_) { /* 浏览器无法解码时留空，不影响保存 */ }
+      await saveRecord({ blob: file, sourceFileName: file.name, duration, trackId });
+      renderAll(); toast('已上传并按规范命名保存：' + file.name, 'ok');
+    });
+
+    $('#file-backup').addEventListener('change', withBusy(async (e) => {
+      const file = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      if (!confirm('导入备份会覆盖当前浏览器中的全部曲目、录音与设置。\n\n建议先「导出完整备份」。确定继续？')) return;
+      await importBackup(file);
+    }));
+
+    window.addEventListener('beforeunload', () => { revokeUrls(); if (state.recording) stopRecording(); });
+
+    // Service Worker 只在 http(s) 下注册；file:// 直接双击也能用。
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('./sw.js').catch(() => { /* 离线缓存不可用不影响主功能 */ });
+    }
+  }
+
+  /* ---------------- 启动 ---------------- */
+  (async function init() {
+    try { await openDB(); }
+    catch (e) {
+      state.memoryOnly = true;
+      console.warn('IndexedDB 不可用，进入内存模式：', e);
+    }
+    await loadState();
+    bind();
+    renderAll();
+    if (state.memoryOnly) toast('本地数据库不可用（当前为内存模式，刷新会丢失）。请用本地服务器或 HTTPS 打开，并及时导出备份。', 'err');
+  })();
+
+  // 暴露给自动化验证使用（只读状态 + 少量动作）
+  window.__LS__ = { state, actions, renderAll, exportRecords, buildExportZip, importBackup, saveRecord, C };
+})();
+
+</script>
+</body>
+</html>

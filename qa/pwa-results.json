@@ -1,0 +1,52 @@
+{
+  "environment": "模拟浏览器（本机 Chrome + Playwright）",
+  "checks": 9,
+  "passed": 9,
+  "results": [
+    {
+      "name": "PWA 首屏加载，8 首曲目就位",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "零外部请求（无 CDN、无统计、无第三方域名）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "manifest 满足可安装条件 + iOS 全屏/触摸图标 meta 齐备",
+      "status": "PASS",
+      "detail": "192/512 PNG + maskable + standalone"
+    },
+    {
+      "name": "Service Worker 已注册并接管，应用外壳全部预缓存",
+      "status": "PASS",
+      "detail": "10 项"
+    },
+    {
+      "name": "完全断网后重新打开仍能秒开（SW 缓存优先）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "断网下曲目管理可用",
+      "status": "PASS",
+      "detail": "8 行"
+    },
+    {
+      "name": "断网下仍可导出完整备份 ZIP",
+      "status": "PASS",
+      "detail": "3231 字节"
+    },
+    {
+      "name": "无 JS 运行时错误",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "单文件离线版 file:// 直接打开可用且零网络请求",
+      "status": "PASS",
+      "detail": "8 首曲目就位"
+    }
+  ]
+}

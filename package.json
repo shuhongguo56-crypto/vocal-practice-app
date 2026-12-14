@@ -1,0 +1,19 @@
+{
+  "name": "liansheng-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地优先的每日练声平台：8 首练习曲、录音/上传、规范命名、一键导出 ZIP、完整备份还原。纯静态、零后端、零 CDN。",
+  "scripts": {
+    "build": "node tools/build.mjs && node tools/make-standalone.mjs && node tools/sync-docs.mjs",
+    "icons": "python tools/make-icons.py",
+    "serve": "node tools/serve.mjs",
+    "serve:dist": "node tools/serve.mjs 8080 --dist",
+    "test": "node --test qa/*.test.mjs",
+    "test:e2e": "node qa/e2e.mjs",
+    "test:pwa": "node qa/pwa.mjs",
+    "check": "npm run build && npm test && npm run test:e2e && npm run test:pwa"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1769aa">
+<meta name="description" content="本地优先的每日练声平台：8 首练习曲、录音与上传、规范命名、一键导出 ZIP、完整备份还原。无需账号与服务器。">
+<!-- 安装到手机主屏后以独立全屏 App 运行（iOS / Android 通用） -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="练声平台">
+<meta name="format-detection" content="telephone=no">
+<title>练声平台 · 每日练习与作业导出</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>练声平台 <span class="sub">本地优先 · 无需账号 · 数据可全部导出</span></h1>
+  </div>
+  <div class="top-fields">
+    <label class="field">练习日期 <input type="date" id="global-date"></label>
+    <label class="field">学生 <input type="text" id="global-student" placeholder="你的名字" size="10"></label>
+    <label class="field">老师 <input type="text" id="global-teacher" placeholder="老师称呼" size="10"></label>
+  </div>
+</header>
+
+<div class="notice" id="notice">
+  <strong>⚠️ 数据只存在这台设备的浏览器里</strong>
+  <span>没有服务器、没有账号，伴奏和录音不会上传。换设备、清缓存或重装系统前，请先到「导出与备份」导出完整备份 ZIP。<strong>已导出的 ZIP 是独立文件，可直接发给老师。</strong></span>
+  <button class="btn small ghost" data-action="dismiss-notice">知道了</button>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="active" data-tab="today">今日练习</button>
+  <button data-tab="tracks">曲目管理</button>
+  <button data-tab="records">练习记录</button>
+  <button data-tab="export">导出与备份</button>
+  <button data-tab="settings">设置与帮助</button>
+</nav>
+
+<!-- ============ 今日练习 ============ -->
+<section class="tab active" id="tab-today">
+  <div class="panel">
+    <h2>今日练习 · <span id="today-date-label"></span></h2>
+    <p class="hint">选好日期 → 播放伴奏 → 点「开始录音」或「上传音频」→ 停止后自动按规范命名保存。伴奏监听为 100%，成品里的数字伴奏默认按 0.5 线性增益混入（可在「设置与帮助」调整）。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-today">📦 一键导出今日作业 ZIP</button>
+      <button class="btn" data-action="export-all">导出全部日期录音</button>
+      <button class="btn" data-action="bulk-audio">批量导入 8 首伴奏</button>
+      <span class="spacer"></span>
+      <span class="stat">今日录音 <b id="today-count">0</b> 条 · 共 <b id="all-count">0</b> 条</span>
+    </div>
+    <div class="progress" id="today-progress"></div>
+  </div>
+  <div id="track-cards"></div>
+</section>
+
+<!-- ============ 曲目管理 ============ -->
+<section class="tab" id="tab-tracks">
+  <div class="panel">
+    <h2>曲目管理</h2>
+    <p class="hint">名称、顺序、练习要求、说明、伴奏音频都可以随时改；改动会同步到导出压缩包里的「曲目清单.md」和「说明.txt」。默认 8 首，可增删。</p>
+    <div class="row">
+      <button class="btn" data-action="bulk-audio">批量导入伴奏（按选择顺序填入）</button>
+      <button class="btn" data-action="add-track">＋ 新增曲目</button>
+      <button class="btn" data-action="export-tracks-md">导出曲目清单</button>
+    </div>
+  </div>
+  <div class="panel scroll">
+    <table class="grid" id="tracks-table">
+      <thead><tr>
+        <th class="narrow">顺序</th><th style="width:18%">曲目名称</th>
+        <th style="width:30%">练习要求</th><th style="width:26%">说明</th>
+        <th style="width:16%">伴奏音频</th><th style="width:14%">操作</th>
+      </tr></thead>
+      <tbody id="tracks-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 练习记录 ============ -->
+<section class="tab" id="tab-records">
+  <div class="panel">
+    <h2>练习记录</h2>
+    <p class="hint">按日期筛选，勾选要交给老师的录音。单条可单独下载，多条打包为 ZIP。</p>
+    <div class="row">
+      <label class="field">日期筛选 <input type="date" id="filter-date"></label>
+      <button class="btn small" data-action="filter-clear">显示全部</button>
+      <span class="spacer"></span>
+      <button class="btn small" data-action="select-all">全选当前</button>
+      <button class="btn small" data-action="select-none">清空选择</button>
+      <button class="btn primary" data-action="export-selected">导出选中录音 ZIP</button>
+      <button class="btn" data-action="export-records-csv">导出记录 CSV</button>
+    </div>
+    <div class="progress" id="records-progress"></div>
+  </div>
+  <div class="panel scroll">
+    <table class="grid" id="records-table">
+      <thead><tr>
+        <th style="width:38px"></th><th>日期</th><th class="narrow">编号</th><th>曲目</th>
+        <th>文件名</th><th>时长</th><th>操作</th>
+      </tr></thead>
+      <tbody id="records-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 导出与备份 ============ -->
+<section class="tab" id="tab-export">
+  <div class="panel">
+    <h2>交给老师的作业包</h2>
+    <p class="hint">压缩包内含：规范命名的全部录音、曲目音频（可选）、练习记录 CSV / JSON、曲目清单、说明.txt。下载后可直接通过微信 / 邮件发送给老师。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-today">导出今日作业 ZIP</button>
+      <button class="btn" data-action="export-all">导出全部日期录音 ZIP</button>
+      <button class="btn" data-action="export-selected">导出选中录音 ZIP</button>
+    </div>
+    <div class="progress" id="export-progress"></div>
+  </div>
+
+  <div class="panel">
+    <h2>完整备份与还原（不锁定在平台内）</h2>
+    <p class="hint">备份 ZIP 是普通 ZIP + JSON，含全部伴奏原始字节、全部录音、全部记录与设置。可用任意解压软件打开，也可在另一台设备「导入备份」完整还原。</p>
+    <div class="row">
+      <button class="btn primary" data-action="export-backup">⬇ 导出完整备份 ZIP</button>
+      <button class="btn" data-action="import-backup">⬆ 导入备份（还原）</button>
+      <button class="btn" data-action="export-tracks-zip">导出全部曲目音频 ZIP</button>
+    </div>
+    <div class="progress" id="backup-progress"></div>
+    <p class="hint" style="margin-top:12px">建议：每天练完点一次「一键导出今日作业」，每周点一次「导出完整备份」，把两个 ZIP 都存到电脑或网盘。</p>
+  </div>
+
+  <div class="panel">
+    <h2>存储与数据安全</h2>
+    <div class="row">
+      <span class="stat">已用 <b id="storage-used">—</b> · 配额 <b id="storage-quota">—</b></span>
+      <button class="btn small" data-action="request-persist">申请持久化存储</button>
+      <span class="spacer"></span>
+      <button class="btn small danger" data-action="clear-all">清空本机全部数据</button>
+    </div>
+    <p class="hint" style="margin-top:10px">「持久化存储」可请求浏览器在系统空间紧张时不要优先清理本站数据。即使申请成功，仍建议定期导出备份。</p>
+  </div>
+</section>
+
+<!-- ============ 设置与帮助 ============ -->
+<section class="tab" id="tab-settings">
+  <div class="panel">
+    <h2>命名与录制设置</h2>
+    <div class="row" style="margin-bottom:12px">
+      <label class="field grow">文件命名模板
+        <input type="text" id="set-template" class="grow" placeholder="{date}_{no}_{name}">
+      </label>
+    </div>
+    <p class="hint">可用占位符：<code>{date}</code> 日期、<code>{no}</code> 两位曲目编号、<code>{name}</code> 曲目名称、<code>{time}</code> 时分秒、<code>{teacher}</code>、<code>{student}</code>。预览：<b id="name-preview"></b></p>
+    <div class="row">
+      <label class="field">默认伴奏速度
+        <select id="set-rate">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="0.8">0.8×</option><option value="1">1× 原调</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5× 原调</option>
+        </select>
+      </label>
+      <label class="field">成品伴奏增益
+        <select id="set-mix">
+          <option value="0">0（不混入伴奏）</option>
+          <option value="0.25">0.25</option><option value="0.5">0.5（默认）</option>
+          <option value="0.75">0.75</option><option value="1">1.0</option>
+        </select>
+      </label>
+      <label class="field"><input type="checkbox" id="set-monitor" checked> 练习时监听伴奏（100%）</label>
+      <label class="field"><input type="checkbox" id="set-include-track-audio" checked> 作业包包含曲目音频</label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>中国大陆访问与长期使用</h2>
+    <ul class="tight">
+      <li><strong>本平台没有后端</strong>：全部代码是普通 HTML / CSS / JS，没有构建步骤、没有框架、没有账号、没有数据库，也没有运行时外部依赖。页面只有一行可删除的异步匿名访问统计脚本，离线运行时静默失败。把整个文件夹复制到任何电脑、U 盘、手机，或放到任意静态托管上都能运行。</li>
+      <li><strong>最强保证是本地运行</strong>：直接双击 <code>index.html</code>，或在文件夹里执行 <code>python -m http.server 8080</code> 后打开 <code>http://localhost:8080</code>。这样 100% 可访问、0 元、不受任何平台停服影响。</li>
+      <li><strong>在线地址只是便利，不是依赖</strong>：免费托管的默认域名在中国大陆都不保证可访问（GitHub Pages 时通时不通；Vercel / Netlify / Cloudflare 默认域名基本被阻断；Gitee Pages / CODING Pages 已下线）。若一定要国内稳定访问，只能用国内云 + 已备案域名。</li>
+      <li><strong>数据不锁定</strong>：所有伴奏、录音、记录都在浏览器 IndexedDB，且可导出为普通 ZIP + JSON。即使在线地址失效，用本地文件夹打开并「导入备份」即可完整继续。</li>
+      <li><strong>微信里使用</strong>：建议点右上角「···」→「在浏览器打开」再录音。微信内置浏览器的文件分享和麦克风授权在不同机型上表现不一；若「保存或分享文件」不出现，改用普通下载。</li>
+      <li><strong>录音权限</strong>：需要 HTTPS 或 localhost 或本地文件。若浏览器拒绝麦克风，请检查地址栏权限设置，或改用「上传音频」导入手机里已录好的文件。</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>关于</h2>
+    <p class="hint" id="about-version"></p>
+  </div>
+</section>
+
+</div>
+
+<div id="toast" class="sr" role="status" aria-live="polite"></div>
+<input type="file" id="file-track-audio" class="sr" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-bulk-audio" class="sr" multiple accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-upload-take" class="sr" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.webm,.ogg,.flac,.aac">
+<input type="file" id="file-backup" class="sr" accept=".zip,application/zip">
+
+<script src="./lib/core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Netlify 部署配置（境外托管；中国大陆默认域名不保证可访问，见 README）
+# 构建命令只做静态文件拷贝，不联网、不装依赖。
+[build]
+  command = "node tools/build.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
